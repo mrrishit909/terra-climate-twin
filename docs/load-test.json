@@ -1,0 +1,21 @@
+{
+ "base": "http://127.0.0.1:8460",
+ "clients": 32,
+ "seconds": 10,
+ "requests": 5048,
+ "rps": 505,
+ "p50": 55.2,
+ "p95": 113.8,
+ "p99": 158.4,
+ "errors": 0,
+ "perRouteP95": {
+  "/v1/tiles/temperature/3/2/3": 63.4,
+  "/v1/tiles/sealevel/2/1/1": 55.7,
+  "/v1/regions/jakarta/timeseries": 58.5,
+  "/v1/regions": 94,
+  "/v1/scenarios/high/risk": 130.7,
+  "/v1/regions/miami/profile": 126.6
+ },
+ "when": "2026-10-06, MacBook Pro (Apple silicon); API as one Node 24 process on the host (RATE_LIMIT raised), PostGIS in Docker, client on the same machine",
+ "caveat": "same-machine client and server; not a production-like multi-host test"
+}

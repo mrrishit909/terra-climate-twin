@@ -1,0 +1,24 @@
+{
+ "firstInteractiveMs": 304,
+ "fps": 60,
+ "frameP95Ms": 18.4,
+ "droppedFrames": 0,
+ "longTasks": 0,
+ "lcpMs": 40,
+ "inpMs": 32,
+ "cls": 0.013,
+ "contextLost": 0,
+ "sceneLoadMs": 226,
+ "shaderCompileMs": 2,
+ "render": {
+  "calls": 6,
+  "triangles": 54528,
+  "points": 2528,
+  "geometries": 7,
+  "textures": 11,
+  "programs": 7
+ },
+ "objects": 10368,
+ "jsBytes": 1465971,
+ "note": "headless Chrome (Metal), localhost"
+}

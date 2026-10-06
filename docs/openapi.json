@@ -1,0 +1,1510 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "TERRA API",
+  "version": "1.0.0",
+  "description": "Climate risk twin on synthetic climate cubes. Mutations need an Idempotency-Key. Errors are {error:{code,message,traceId}}. Lists are bounded; tiles are XYZ Web Mercator 256 px."
+ },
+ "components": {
+  "securitySchemes": {
+   "bearer": {
+    "type": "http",
+    "scheme": "bearer"
+   }
+  },
+  "schemas": {}
+ },
+ "paths": {
+  "/v1/catalog": {
+   "get": {
+    "summary": "Datasets, regions, scenarios and the models' backtests",
+    "tags": [
+     "catalog"
+    ],
+    "responses": {
+     "200": {
+      "description": "Default Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "datasets": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "additionalProperties": true
+           }
+          },
+          "regions": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "required": [
+             "id",
+             "name",
+             "lon",
+             "lat"
+            ],
+            "properties": {
+             "id": {
+              "type": "string"
+             },
+             "name": {
+              "type": "string"
+             },
+             "country": {
+              "type": "string"
+             },
+             "lon": {
+              "type": "number"
+             },
+             "lat": {
+              "type": "number"
+             }
+            }
+           }
+          },
+          "scenarios": {
+           "type": "array",
+           "items": {
+            "type": "string"
+           }
+          },
+          "backtests": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "additionalProperties": true
+           }
+          },
+          "truthCoverage": {
+           "type": "object",
+           "additionalProperties": true
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/tiles/{dataset}/{z}/{x}/{y}": {
+   "get": {
+    "summary": "XYZ Web Mercator tile of a cube (PNG, or JSON values with ?format=json)",
+    "tags": [
+     "tiles"
+    ],
+    "parameters": [
+     {
+      "schema": {
+       "type": "integer",
+       "minimum": 1950,
+       "maximum": 2100,
+       "default": 2024
+      },
+      "in": "query",
+      "name": "year",
+      "required": false
+     },
+     {
+      "schema": {
+       "type": "string",
+       "default": "middle"
+      },
+      "in": "query",
+      "name": "scenario",
+      "required": false
+     },
+     {
+      "schema": {
+       "type": "string",
+       "enum": [
+        "mean",
+        "p10",
+        "p90"
+       ],
+       "default": "mean"
+      },
+      "in": "query",
+      "name": "stat",
+      "required": false
+     },
+     {
+      "schema": {
+       "type": "string",
+       "enum": [
+        "png",
+        "json"
+       ],
+       "default": "png"
+      },
+      "in": "query",
+      "name": "format",
+      "required": false
+     },
+     {
+      "schema": {
+       "type": "integer",
+       "enum": [
+        64,
+        128,
+        256
+       ],
+       "default": 256
+      },
+      "in": "query",
+      "name": "size",
+      "required": false
+     },
+     {
+      "schema": {
+       "type": "string"
+      },
+      "in": "path",
+      "name": "dataset",
+      "required": true
+     },
+     {
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 12
+      },
+      "in": "path",
+      "name": "z",
+      "required": true
+     },
+     {
+      "schema": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "in": "path",
+      "name": "x",
+      "required": true
+     },
+     {
+      "schema": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "in": "path",
+      "name": "y",
+      "required": true
+     }
+    ],
+    "responses": {
+     "400": {
+      "description": "Default Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "required": [
+          "error"
+         ],
+         "properties": {
+          "error": {
+           "type": "object",
+           "required": [
+            "code",
+            "message"
+           ],
+           "properties": {
+            "code": {
+             "type": "string"
+            },
+            "message": {
+             "type": "string"
+            },
+            "traceId": {
+             "type": "string"
+            },
+            "details": {}
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/regions": {
+   "get": {
+    "summary": "Regions containing a point (PostGIS ST_Contains)",
+    "tags": [
+     "regions"
+    ],
+    "parameters": [
+     {
+      "schema": {
+       "type": "number",
+       "minimum": -180,
+       "maximum": 180
+      },
+      "in": "query",
+      "name": "lon",
+      "required": true
+     },
+     {
+      "schema": {
+       "type": "number",
+       "minimum": -90,
+       "maximum": 90
+      },
+      "in": "query",
+      "name": "lat",
+      "required": true
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Default Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "string"
+             },
+             "name": {
+              "type": "string"
+             },
+             "distanceKm": {
+              "type": "number"
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Default Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "required": [
+          "error"
+         ],
+         "properties": {
+          "error": {
+           "type": "object",
+           "required": [
+            "code",
+            "message"
+           ],
+           "properties": {
+            "code": {
+             "type": "string"
+            },
+            "message": {
+             "type": "string"
+            },
+            "traceId": {
+             "type": "string"
+            },
+            "details": {}
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/regions/{id}/profile": {
+   "get": {
+    "tags": [
+     "regions"
+    ],
+    "parameters": [
+     {
+      "schema": {
+       "type": "string"
+      },
+      "in": "path",
+      "name": "id",
+      "required": true
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Default Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "properties": {
+          "id": {
+           "type": "string"
+          },
+          "name": {
+           "type": "string"
+          },
+          "record": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "additionalProperties": true
+           }
+          },
+          "fits": {
+           "type": "object",
+           "additionalProperties": true
+          },
+          "projections": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "additionalProperties": true,
+            "required": [
+             "hazard",
+             "horizon",
+             "scenario",
+             "mean",
+             "low",
+             "high",
+             "score"
+            ],
+            "properties": {
+             "hazard": {
+              "type": "string"
+             },
+             "horizon": {
+              "type": "integer"
+             },
+             "scenario": {
+              "type": "string"
+             },
+             "mean": {
+              "type": "number"
+             },
+             "low": {
+              "type": "number"
+             },
+             "high": {
+              "type": "number"
+             },
+             "baseline": {
+              "type": "number"
+             },
+             "score": {
+              "type": "number"
+             },
+             "scoreLow": {
+              "type": "number"
+             },
+             "scoreHigh": {
+              "type": "number"
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Default Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "required": [
+          "error"
+         ],
+         "properties": {
+          "error": {
+           "type": "object",
+           "required": [
+            "code",
+            "message"
+           ],
+           "properties": {
+            "code": {
+             "type": "string"
+            },
+            "message": {
+             "type": "string"
+            },
+            "traceId": {
+             "type": "string"
+            },
+            "details": {}
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/regions/{id}/timeseries": {
+   "get": {
+    "tags": [
+     "regions"
+    ],
+    "parameters": [
+     {
+      "schema": {
+       "type": "string",
+       "default": "temperature"
+      },
+      "in": "query",
+      "name": "variable",
+      "required": false
+     },
+     {
+      "schema": {
+       "type": "string",
+       "default": "middle"
+      },
+      "in": "query",
+      "name": "scenario",
+      "required": false
+     },
+     {
+      "schema": {
+       "type": "string"
+      },
+      "in": "path",
+      "name": "id",
+      "required": true
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Default Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "region": {
+           "type": "string"
+          },
+          "variable": {
+           "type": "string"
+          },
+          "scenario": {
+           "type": "string"
+          },
+          "units": {
+           "type": "string"
+          },
+          "points": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "year": {
+              "type": "integer"
+             },
+             "mean": {
+              "type": [
+               "null",
+               "number"
+              ]
+             },
+             "p10": {
+              "type": [
+               "null",
+               "number"
+              ]
+             },
+             "p90": {
+              "type": [
+               "null",
+               "number"
+              ]
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Default Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "required": [
+          "error"
+         ],
+         "properties": {
+          "error": {
+           "type": "object",
+           "required": [
+            "code",
+            "message"
+           ],
+           "properties": {
+            "code": {
+             "type": "string"
+            },
+            "message": {
+             "type": "string"
+            },
+            "traceId": {
+             "type": "string"
+            },
+            "details": {}
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Default Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "required": [
+          "error"
+         ],
+         "properties": {
+          "error": {
+           "type": "object",
+           "required": [
+            "code",
+            "message"
+           ],
+           "properties": {
+            "code": {
+             "type": "string"
+            },
+            "message": {
+             "type": "string"
+            },
+            "traceId": {
+             "type": "string"
+            },
+            "details": {}
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/regions/{id}/summary": {
+   "get": {
+    "summary": "One-page risk summary (HTML)",
+    "tags": [
+     "regions"
+    ],
+    "parameters": [
+     {
+      "schema": {
+       "type": "string",
+       "default": "middle"
+      },
+      "in": "query",
+      "name": "scenario",
+      "required": false
+     },
+     {
+      "schema": {
+       "type": "integer",
+       "enum": [
+        2030,
+        2050,
+        2070,
+        2090
+       ],
+       "default": 2050
+      },
+      "in": "query",
+      "name": "horizon",
+      "required": false
+     },
+     {
+      "schema": {
+       "type": "string"
+      },
+      "in": "path",
+      "name": "id",
+      "required": true
+     }
+    ],
+    "responses": {
+     "400": {
+      "description": "Default Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "required": [
+          "error"
+         ],
+         "properties": {
+          "error": {
+           "type": "object",
+           "required": [
+            "code",
+            "message"
+           ],
+           "properties": {
+            "code": {
+             "type": "string"
+            },
+            "message": {
+             "type": "string"
+            },
+            "traceId": {
+             "type": "string"
+            },
+            "details": {}
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Default Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "required": [
+          "error"
+         ],
+         "properties": {
+          "error": {
+           "type": "object",
+           "required": [
+            "code",
+            "message"
+           ],
+           "properties": {
+            "code": {
+             "type": "string"
+            },
+            "message": {
+             "type": "string"
+            },
+            "traceId": {
+             "type": "string"
+            },
+            "details": {}
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/scenarios": {
+   "post": {
+    "summary": "Create a versioned scenario run for a set of regions (reproducible: same inputs, same result hash)",
+    "tags": [
+     "scenarios"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "name",
+         "family"
+        ],
+        "properties": {
+         "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+         },
+         "family": {
+          "type": "string",
+          "enum": [
+           "low",
+           "middle",
+           "high"
+          ]
+         },
+         "regions": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          },
+          "maxItems": 50
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "schema": {
+       "type": "string",
+       "minLength": 8,
+       "maxLength": 128
+      },
+      "in": "header",
+      "name": "idempotency-key",
+      "required": true
+     }
+    ],
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "responses": {
+     "201": {
+      "description": "Default Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "required": [
+          "id",
+          "name",
+          "family",
+          "version",
+          "resultSha256"
+         ],
+         "properties": {
+          "id": {
+           "type": "string"
+          },
+          "name": {
+           "type": "string"
+          },
+          "family": {
+           "type": "string"
+          },
+          "version": {
+           "type": "string"
+          },
+          "resultSha256": {
+           "type": "string"
+          },
+          "createdAt": {
+           "type": "string"
+          },
+          "builtIn": {
+           "type": "boolean"
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Default Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "required": [
+          "error"
+         ],
+         "properties": {
+          "error": {
+           "type": "object",
+           "required": [
+            "code",
+            "message"
+           ],
+           "properties": {
+            "code": {
+             "type": "string"
+            },
+            "message": {
+             "type": "string"
+            },
+            "traceId": {
+             "type": "string"
+            },
+            "details": {}
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Default Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "required": [
+          "error"
+         ],
+         "properties": {
+          "error": {
+           "type": "object",
+           "required": [
+            "code",
+            "message"
+           ],
+           "properties": {
+            "code": {
+             "type": "string"
+            },
+            "message": {
+             "type": "string"
+            },
+            "traceId": {
+             "type": "string"
+            },
+            "details": {}
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Default Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "required": [
+          "error"
+         ],
+         "properties": {
+          "error": {
+           "type": "object",
+           "required": [
+            "code",
+            "message"
+           ],
+           "properties": {
+            "code": {
+             "type": "string"
+            },
+            "message": {
+             "type": "string"
+            },
+            "traceId": {
+             "type": "string"
+            },
+            "details": {}
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Default Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "required": [
+          "error"
+         ],
+         "properties": {
+          "error": {
+           "type": "object",
+           "required": [
+            "code",
+            "message"
+           ],
+           "properties": {
+            "code": {
+             "type": "string"
+            },
+            "message": {
+             "type": "string"
+            },
+            "traceId": {
+             "type": "string"
+            },
+            "details": {}
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "Default Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "required": [
+          "error"
+         ],
+         "properties": {
+          "error": {
+           "type": "object",
+           "required": [
+            "code",
+            "message"
+           ],
+           "properties": {
+            "code": {
+             "type": "string"
+            },
+            "message": {
+             "type": "string"
+            },
+            "traceId": {
+             "type": "string"
+            },
+            "details": {}
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/scenarios/{id}/risk": {
+   "get": {
+    "tags": [
+     "scenarios"
+    ],
+    "parameters": [
+     {
+      "schema": {
+       "type": "string"
+      },
+      "in": "query",
+      "name": "region",
+      "required": false
+     },
+     {
+      "schema": {
+       "type": "string"
+      },
+      "in": "path",
+      "name": "id",
+      "required": true
+     }
+    ],
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Default Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "scenario": {
+           "type": "object",
+           "required": [
+            "id",
+            "name",
+            "family",
+            "version",
+            "resultSha256"
+           ],
+           "properties": {
+            "id": {
+             "type": "string"
+            },
+            "name": {
+             "type": "string"
+            },
+            "family": {
+             "type": "string"
+            },
+            "version": {
+             "type": "string"
+            },
+            "resultSha256": {
+             "type": "string"
+            },
+            "createdAt": {
+             "type": "string"
+            },
+            "builtIn": {
+             "type": "boolean"
+            }
+           }
+          },
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "additionalProperties": true
+           }
+          }
+         },
+         "required": [
+          "scenario",
+          "items"
+         ]
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Default Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "required": [
+          "error"
+         ],
+         "properties": {
+          "error": {
+           "type": "object",
+           "required": [
+            "code",
+            "message"
+           ],
+           "properties": {
+            "code": {
+             "type": "string"
+            },
+            "message": {
+             "type": "string"
+            },
+            "traceId": {
+             "type": "string"
+            },
+            "details": {}
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Default Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "required": [
+          "error"
+         ],
+         "properties": {
+          "error": {
+           "type": "object",
+           "required": [
+            "code",
+            "message"
+           ],
+           "properties": {
+            "code": {
+             "type": "string"
+            },
+            "message": {
+             "type": "string"
+            },
+            "traceId": {
+             "type": "string"
+            },
+            "details": {}
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/compare": {
+   "post": {
+    "summary": "Value at a region in two years, with ensemble spread (read-only, no idempotency key needed)",
+    "tags": [
+     "compare"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "region",
+         "variable",
+         "yearA",
+         "yearB"
+        ],
+        "properties": {
+         "region": {
+          "type": "string"
+         },
+         "variable": {
+          "type": "string"
+         },
+         "yearA": {
+          "type": "integer",
+          "minimum": 1950,
+          "maximum": 2100
+         },
+         "yearB": {
+          "type": "integer",
+          "minimum": 1950,
+          "maximum": 2100
+         },
+         "scenario": {
+          "type": "string",
+          "default": "middle"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Default Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "region": {
+           "type": "string"
+          },
+          "variable": {
+           "type": "string"
+          },
+          "units": {
+           "type": "string"
+          },
+          "a": {
+           "type": "object",
+           "properties": {
+            "year": {
+             "type": "integer"
+            },
+            "mean": {
+             "type": [
+              "null",
+              "number"
+             ]
+            },
+            "p10": {
+             "type": [
+              "null",
+              "number"
+             ]
+            },
+            "p90": {
+             "type": [
+              "null",
+              "number"
+             ]
+            }
+           }
+          },
+          "b": {
+           "type": "object",
+           "properties": {
+            "year": {
+             "type": "integer"
+            },
+            "mean": {
+             "type": [
+              "null",
+              "number"
+             ]
+            },
+            "p10": {
+             "type": [
+              "null",
+              "number"
+             ]
+            },
+            "p90": {
+             "type": [
+              "null",
+              "number"
+             ]
+            }
+           }
+          },
+          "delta": {
+           "type": [
+            "null",
+            "number"
+           ]
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Default Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "required": [
+          "error"
+         ],
+         "properties": {
+          "error": {
+           "type": "object",
+           "required": [
+            "code",
+            "message"
+           ],
+           "properties": {
+            "code": {
+             "type": "string"
+            },
+            "message": {
+             "type": "string"
+            },
+            "traceId": {
+             "type": "string"
+            },
+            "details": {}
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Default Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "required": [
+          "error"
+         ],
+         "properties": {
+          "error": {
+           "type": "object",
+           "required": [
+            "code",
+            "message"
+           ],
+           "properties": {
+            "code": {
+             "type": "string"
+            },
+            "message": {
+             "type": "string"
+            },
+            "traceId": {
+             "type": "string"
+            },
+            "details": {}
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/stories/{slug}": {
+   "get": {
+    "tags": [
+     "stories"
+    ],
+    "parameters": [
+     {
+      "schema": {
+       "type": "string"
+      },
+      "in": "path",
+      "name": "slug",
+      "required": true
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Default Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "slug": {
+           "type": "string"
+          },
+          "title": {
+           "type": "string"
+          },
+          "chapters": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "additionalProperties": true
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Default Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "required": [
+          "error"
+         ],
+         "properties": {
+          "error": {
+           "type": "object",
+           "required": [
+            "code",
+            "message"
+           ],
+           "properties": {
+            "code": {
+             "type": "string"
+            },
+            "message": {
+             "type": "string"
+            },
+            "traceId": {
+             "type": "string"
+            },
+            "details": {}
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/audit": {
+   "get": {
+    "tags": [
+     "admin"
+    ],
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Default Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "additionalProperties": true
+           }
+          },
+          "chainValid": {
+           "type": "boolean"
+          }
+         }
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Default Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "required": [
+          "error"
+         ],
+         "properties": {
+          "error": {
+           "type": "object",
+           "required": [
+            "code",
+            "message"
+           ],
+           "properties": {
+            "code": {
+             "type": "string"
+            },
+            "message": {
+             "type": "string"
+            },
+            "traceId": {
+             "type": "string"
+            },
+            "details": {}
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "servers": [
+  {
+   "url": "http://localhost:8450"
+  }
+ ]
+}

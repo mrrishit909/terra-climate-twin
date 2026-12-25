@@ -12,7 +12,7 @@ export default defineConfig({
     baseURL: "http://127.0.0.1:8459",
     channel: "chrome",
     viewport: { width: 1400, height: 860 },
-    launchOptions: { args: process.env.SWIFTSHADER ? ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] : ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"] },
+    launchOptions: { args: process.env.SWIFTSHADER || process.platform !== "darwin" ? ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] : ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"] },
   },
   webServer: { command: "PORT=8459 node scripts/serve.ts", url: "http://127.0.0.1:8459/", reuseExistingServer: true },
   snapshotPathTemplate: "tests/e2e/__screenshots__/{arg}{ext}",

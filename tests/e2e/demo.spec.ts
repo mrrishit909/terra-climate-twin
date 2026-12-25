@@ -8,7 +8,7 @@ test("the TERRA demo scenario, end to end", async ({ page }) => {
   await ready(page);
   // 1. enter from orbit
   await expect(page.getByRole("heading", { name: "A planet you can scrub through time." })).toBeVisible();
-  expect((await probe(page)).camDistance as number).toBeGreaterThan(8);
+  await expect.poll(async () => (await probe(page)).camDistance as number).toBeGreaterThan(8); // the first frame can land after the data
   // 2. scroll through the temperature, ocean and wildfire chapters: the globe's material morphs and the flow changes with them
   const intro = page.getByLabel("Introduction");
   const want = [[1, "temperature", "wind"], [2, "ocean", "currents"], [3, "wildfire", "wind"]] as const;

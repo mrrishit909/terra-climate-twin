@@ -1,6 +1,9 @@
 // Failure: the climate-cube service goes down mid-session. The globe keeps its last frame, requests back off, recovery is automatic.
 import { expect, test } from "@playwright/test";
 import { drawing, probe, ready, state } from "./helpers.ts";
+// Chrome on the Linux CI runner sometimes crashes the tab ("This page couldn't load") right after a WebGL context is
+// lost on purpose; the app's own handler only flips a flag. On CI these tests get two retries and must still pass.
+test.describe.configure({ retries: process.env.CI ? 2 : 0 });
 
 test("cube service outage: keep the last frame, back off, recover", async ({ page }) => {
   await ready(page, "/?enter=1&y=2030");

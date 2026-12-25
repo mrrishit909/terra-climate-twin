@@ -135,6 +135,8 @@ flowchart LR
 | API (9, every JSON body validated against the published OpenAPI 3.1) | PNG and JSON tiles, plus 400 on tiles that do not exist; PostGIS lookup; authorization matrix (none, viewer, operator); idempotency replay and 409; a repeat run gives the same result hash; another tenant gets 404 on a run, and row-level security blocks a WHERE-less read and a cross-tenant insert; audit chain verified; trace id propagated; 429 with headers. |
 | Playwright (7) | The section 17 walk (chapters by layer and flow, slider drag to 2090, city dive, split drag, export download and content, deep-link restore); reduced motion; keyboard only; cube-service outage with backoff and recovery; GPU context loss and recovery; first-interactive budget; visual baselines of three states (ocean chapter, compare split, Rotterdam region). |
 
+The visual baselines are macOS renders, so `tests/e2e/visual.spec.ts` runs on macOS only and skips on Linux CI, where other system fonts and software WebGL change a few percent of the pixels. The frame-rate and load-time budgets in `tests/e2e/performance.spec.ts` depend on the hardware, so they are enforced on local macOS runs only; on CI the spec still runs and records them.
+
 ## Performance and observability
 
 - **First interactive: 277 ms** from navigation to the first fully drawn frame. This is localhost, headless Chrome with Metal,
